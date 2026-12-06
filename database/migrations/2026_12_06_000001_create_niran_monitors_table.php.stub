@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('niran_monitors')) {
+            return;
+        }
+
+        Schema::create('niran_monitors', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            // Satu tenant satu monitor; peta ini milik Bale, bukan UptimeRobot.
+            $table->uuid('bale_id')->unique();
+            $table->string('monitor_id');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('niran_monitors');
+    }
+};
