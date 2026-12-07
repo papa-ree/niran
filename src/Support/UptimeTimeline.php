@@ -62,47 +62,6 @@ final class UptimeTimeline
         return $buckets;
     }
 
-    /**
-     * @param  array<int, array<string, mixed>>  $incidents
-     * @return array<int, array{at: Carbon, down: int}>
-     */
-    public static function days(array $incidents, ?Carbon $now = null, int $days = 7): array
-    {
-        $now = ($now ?? Carbon::now())->copy();
-        $start = $now->copy()->startOfDay()->subDays($days - 1);
-
-        $buckets = [];
-
-        for ($i = 0; $i < $days; $i++) {
-            $buckets[] = ['at' => $start->copy()->addDays($i), 'down' => 0];
-        }
-
-        foreach ($incidents as $incident) {
-            $from = self::time($incident['started_at'] ?? null);
-
-            if ($from === null) {
-                continue;
-            }
-
-            $to = self::time($incident['resolved_at'] ?? null) ?? $now->copy();
-
-            foreach ($buckets as &$bucket) {
-                $bucketEnd = $bucket['at']->copy()->addDay();
-                $overlap = min($to, $bucketEnd)->getTimestamp() - max($from, $bucket['at'])->getTimestamp();
-
-                if ($overlap <= 0) {
-                    continue;
-                }
-
-                $bucket['down'] = min(86400, $bucket['down'] + $overlap);
-            }
-
-            unset($bucket);
-        }
-
-        return $buckets;
-    }
-
     public static function duration(int $seconds): string
     {
         if ($seconds <= 0) {
